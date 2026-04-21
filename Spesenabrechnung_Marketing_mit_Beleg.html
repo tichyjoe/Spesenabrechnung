@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spesenabrechnung – Marketing 8730</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f4f0; color: #1a1a1a; font-size: 14px; }
+  .header { background: #1a1a1a; color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 17px; font-weight: 500; }
+  .header .ks { font-size: 12px; color: #aaa; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #e0e0d8; padding: 0 1.5rem; }
+  .tab { padding: 12px 18px; font-size: 13px; cursor: pointer; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { color: #1a1a1a; border-bottom: 2px solid #1a1a1a; font-weight: 500; }
+  .tab:hover { color: #1a1a1a; }
+  .view { display: none; padding: 1.5rem; max-width: 780px; margin: 0 auto; }
+  .view.active { display: block; }
+  .card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+  .upload-zone { border: 1.5px dashed #ccc; border-radius: 8px; padding: 2rem 1rem; text-align: center; cursor: pointer; transition: background 0.15s; }
+  .upload-zone:hover { background: #f9f9f6; }
+  .upload-icon { font-size: 32px; margin-bottom: 0.5rem; }
+  .upload-label { font-size: 14px; color: #555; }
+  .upload-sub { font-size: 12px; color: #999; margin-top: 4px; }
+  #previewImg { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; margin-top: 0.75rem; border: 0.5px solid #e0e0d8; display: none; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; color: #666; font-weight: 500; }
+  .ks-field { background: #f4f4f0; border: 0.5px solid #ddd; border-radius: 7px; padding: 8px 10px; font-size: 14px; color: #888; font-style: italic; }
+  input[type=text], input[type=number], input[type=date], select, textarea {
+    width: 100%; padding: 8px 10px; border: 0.5px solid #ccc; border-radius: 7px;
+    font-size: 14px; font-family: inherit; background: #fff; color: #1a1a1a;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: #888; }
+  .two-col-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .btn { padding: 9px 18px; border-radius: 8px; font-size: 14px; font-family: inherit; cursor: pointer; border: none; font-weight: 500; transition: opacity 0.15s, background 0.15s; }
+  .btn-primary { background: #1a1a1a; color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: #fff; color: #1a1a1a; border: 0.5px solid #ccc; }
+  .btn-secondary:hover { background: #f4f4f0; }
+  .btn-danger { background: #fff; color: #c0392b; border: 0.5px solid #e0b0aa; padding: 4px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .btn-danger:hover { background: #fdf3f2; }
+  .btn-edit { background: #fff; color: #1a56db; border: 0.5px solid #b3c6f5; padding: 4px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; font-family: inherit; margin-right: 4px; }
+  .btn-edit:hover { background: #f0f4fe; }
+  .edit-banner { background: #fff8e6; border: 0.5px solid #f0c040; border-radius: 8px; padding: 8px 14px; margin-bottom: 1rem; font-size: 13px; color: #7a5c00; display: none; }
+  .edit-banner.visible { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 7px 8px; font-weight: 500; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 0.5px solid #ddd; }
+  td { padding: 9px 8px; border-bottom: 0.5px solid #eee; color: #1a1a1a; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; }
+  .badge-ok { background: #e8f6ef; color: #1a7a47; }
+  .total-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px 2px; border-top: 0.5px solid #ddd; margin-top: 8px; }
+  .total-label { font-size: 13px; color: #666; }
+  .total-val { font-size: 20px; font-weight: 600; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .meta-card { background: #f4f4f0; border-radius: 8px; padding: 0.75rem 1rem; }
+  .mc-label { font-size: 11px; color: #888; margin-bottom: 3px; }
+  .mc-val { font-size: 17px; font-weight: 600; }
+  .empty { color: #999; text-align: center; padding: 2rem; }
+  .hint { font-size: 12px; color: #999; margin-top: 0.75rem; }
+  .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } .form-group.full { grid-column: 1; } .meta-grid { grid-template-columns: 1fr; } .two-col-select { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧾 Spesenabrechnung</h1>
+  <span class="ks">Kostenstelle 8730 – Marketing</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showView('eingabe')">Erfassen</div>
+  <div class="tab" onclick="showView('liste')">Belege (<span id="tab-count">0</span>)</div>
+  <div class="tab" onclick="showView('export')">Export</div>
+</div>
+
+<!-- ERFASSEN -->
+<div id="view-eingabe" class="view active">
+  <div class="card">
+    <p class="card-title">Beleg hochladen & KI-Erkennung</p>
+    <div style="margin-bottom:1rem;padding:8px 12px;background:#f0f4fe;border-radius:8px;font-size:12px;color:#1a56db">
+      🆓 Kostenlose OCR-Erkennung – kein API-Key nötig, läuft vollständig im Browser
+    </div>
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(event)">
+      <div class="upload-icon" id="uploadIcon">📎</div>
+      <div class="upload-label" id="uploadLabel">Foto der Rechnung auswählen</div>
+      <div class="upload-sub" id="uploadSub">JPG oder PNG – Klick zum Öffnen</div>
+    </div>
+    <img id="previewImg">
+    <div id="aiStatus" style="display:none;margin-top:0.75rem;padding:10px 14px;background:#f0f4fe;border-radius:8px;font-size:13px;color:#1a56db">
+      <span id="aiStatusText">🔍 Claude analysiert die Rechnung ...</span>
+    </div>
+  </div>
+
+  <div class="edit-banner" id="editBanner">✏️ Bearbeitungsmodus – Beleg <span id="editIndex"></span> wird bearbeitet. Änderungen mit „Speichern" bestätigen.</div>
+  <div class="card">
+    <p class="card-title" id="formTitle">Belegdaten</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Datum *</label>
+        <input type="date" id="f-datum">
+      </div>
+      <div class="form-group">
+        <label>Betrag (€) *</label>
+        <input type="number" id="f-betrag" step="0.01" min="0" placeholder="0,00">
+      </div>
+
+      <div class="form-group">
+        <label>Kostenstelle</label>
+        <div class="ks-field">8730 – Marketing</div>
+      </div>
+      <div class="form-group">
+        <label>Zahlungsart</label>
+        <select id="f-zahlung">
+          <option>Privat vorgestreckt</option>
+          <option>Firmenkarte</option>
+          <option>Firmenrechnung</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Kategorie *</label>
+        <select id="f-kategorie" onchange="filterWB()">
+          <option value="">Auswählen ...</option>
+          <option>Kataloge</option>
+          <option>B2B</option>
+          <option>Messen</option>
+          <option>Werbemittel</option>
+          <option>Key Accounts AT&amp;DE</option>
+          <option>Medienwerbung PR / Print / Funk / TV</option>
+          <option>Händler WKZ</option>
+          <option>Sponsoring Sportler / Teams / Meinungsbildner</option>
+          <option>Sponsoring Verbände</option>
+          <option>Spitzensport (ÖSV, DSV)</option>
+          <option>Sponsoring Veranstaltungen / Promotion</option>
+          <option>Allgemeines</option>
+          <option>Verkaufsförderung</option>
+          <option>Generalvertreter</option>
+          <option>Online</option>
+          <option>Fotografie + Film</option>
+          <option>Agenturkosten / Markenkonzept</option>
+          <option>Nachhaltigkeitsbericht</option>
+          <option>Produkt / Technologie Launch</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>WB Nr. *</label>
+        <select id="f-wb">
+          <option value="">Erst Kategorie wählen ...</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Beschreibung</label>
+        <input type="text" id="f-beschreibung" placeholder="z.B. Messestand Druck Hannover 2026">
+      </div>
+      <div class="form-group full">
+        <label>Notiz (optional)</label>
+        <input type="text" id="f-notiz" placeholder="z.B. Rechnungsnummer, Projekt, Anmerkung ...">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveBtn" onclick="saveEntry()">Beleg speichern</button>
+      <button class="btn btn-secondary" onclick="cancelEdit()">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- LISTE -->
+<div id="view-liste" class="view">
+  <div id="meta-grid" class="meta-grid" style="display:none">
+    <div class="meta-card"><div class="mc-label">Anzahl Belege</div><div class="mc-val" id="mc-count">0</div></div>
+    <div class="meta-card"><div class="mc-label">Gesamtbetrag</div><div class="mc-val" id="mc-total">€ 0,00</div></div>
+    <div class="meta-card"><div class="mc-label">Kategorien</div><div class="mc-val" id="mc-kat">–</div></div>
+    <div class="meta-card"><div class="mc-label">Zeitraum</div><div class="mc-val" id="mc-period">–</div></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Gespeicherte Belege</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Datum</th><th>Kategorie</th><th>WB Nr.</th><th>Beschreibung</th><th>Betrag</th><th>Beleg</th><th></th></tr>
+        </thead>
+        <tbody id="entryBody">
+          <tr><td colspan="7" class="empty">Noch keine Belege erfasst</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="total-bar">
+      <span class="total-label">Gesamt</span>
+      <span class="total-val" id="totalVal">€ 0,00</span>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT -->
+<div id="view-export" class="view">
+  <div class="card">
+    <p class="card-title">Kopfdaten</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Mitarbeiter/in</label>
+        <input type="text" id="ex-name" placeholder="Vor- und Nachname">
+      </div>
+      <div class="form-group">
+        <label>Abrechnungszeitraum</label>
+        <input type="text" id="ex-period" placeholder="z.B. April 2026">
+      </div>
+      <div class="form-group">
+        <label>Genehmiger/in</label>
+        <input type="text" id="ex-approver" placeholder="z.B. Max Muster">
+      </div>
+      <div class="form-group">
+        <label>Kostenstelle</label>
+        <div class="ks-field">8730 – Marketing</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">Exportieren</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="border:0.5px solid #ddd;border-radius:8px;padding:1rem">
+        <div style="font-weight:500;margin-bottom:4px">📄 CSV + Belege als ZIP</div>
+        <div style="font-size:12px;color:#666;margin-bottom:12px">Tabelle als CSV, alle Belegfotos als separate Dateien – ideal für SAP / Buchhaltungssoftware</div>
+        <button class="btn btn-primary" onclick="exportZIP()" style="width:100%">ZIP exportieren</button>
+      </div>
+      <div style="border:0.5px solid #ddd;border-radius:8px;padding:1rem">
+        <div style="font-weight:500;margin-bottom:4px">🖼️ HTML-Bericht mit Fotos</div>
+        <div style="font-size:12px;color:#666;margin-bottom:12px">Alle Belege mit eingebetteten Fotos in einem Dokument – als PDF speichern oder direkt drucken</div>
+        <button class="btn btn-secondary" onclick="exportHTMLReport()" style="width:100%">Bericht erstellen</button>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:1rem">ZIP: CSV öffnet sich in Excel (Trennzeichen: Semikolon). HTML-Bericht: Im Browser öffnen → Datei → Drucken → Als PDF speichern.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const WB_MAP = {
+  'Kataloge': [101, 102, 103],
+  'B2B': [101, 102, 103],
+  'Messen': [201, 202, 204, 205, 207, 208, 209, 210],
+  'Werbemittel': [301, 303, 304, 305, 307, 309, 312, 313, 314, 315, 316],
+  'Key Accounts AT&DE': [401, 402, 403, 404, 405, 406, 407, 408, 409, 422, 423, 424, 425],
+  'Medienwerbung PR / Print / Funk / TV': [501, 502, 503, 504, 517, 518, 519, 520, 521, 522, 523],
+  'Händler WKZ': [601, 602, 603, 604, 605, 606, 611, 612, 613, 614, 615, 616],
+  'Sponsoring Sportler / Teams / Meinungsbildner': [701, 702, 703, 704, 705, 708],
+  'Sponsoring Verbände': [801],
+  'Spitzensport (ÖSV, DSV)': [802, 804, 805],
+  'Sponsoring Veranstaltungen / Promotion': [901, 902, 903, 904, 905, 906, 907],
+  'Allgemeines': [1002, 1003, 1004, 1005, 1006, 1007],
+  'Verkaufsförderung': [1101, 1104, 1105, 1106],
+  'Generalvertreter': [1201, 1203, 1204, 1205, 1207, 1208, 1220],
+  'Online': [1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310],
+  'Fotografie + Film': [1401, 1402, 1403, 1404, 1410],
+  'Agenturkosten / Markenkonzept': [1601, 1602],
+  'Nachhaltigkeitsbericht': [1701],
+  'Produkt / Technologie Launch': [1801]
+};
+
+let entries = [];
+let editingIndex = -1;
+
+function filterWB(preselect) {
+  const kat = document.getElementById('f-kategorie').value;
+  const sel = document.getElementById('f-wb');
+  sel.innerHTML = '';
+  if (!kat || !WB_MAP[kat]) {
+    sel.innerHTML = '<option value="">Erst Kategorie wählen ...</option>';
+    return;
+  }
+  WB_MAP[kat].forEach(n => {
+    const opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n;
+    if (preselect && n === preselect) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.tab')[['eingabe','liste','export'].indexOf(v)].classList.add('active');
+  if (v === 'liste') renderTable();
+}
+
+let currentImageDataUrl = null;
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { alert('Bitte ein Bild (JPG oder PNG) auswählen.'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentImageDataUrl = ev.target.result;
+    const img = document.getElementById('previewImg');
+    img.src = currentImageDataUrl;
+    img.style.display = 'block';
+    analyzeWithOCR(currentImageDataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeWithOCR(imageDataUrl) {
+  const statusBox = document.getElementById('aiStatus');
+  const statusText = document.getElementById('aiStatusText');
+  statusBox.style.display = 'block';
+  statusBox.style.background = '#f0f4fe';
+  statusBox.style.color = '#1a56db';
+  statusText.textContent = '🔍 OCR läuft – Rechnung wird gelesen ...';
+
+  try {
+    const worker = await Tesseract.createWorker(['deu', 'eng']);
+    const { data: { text } } = await worker.recognize(imageDataUrl);
+    await worker.terminate();
+
+    const filled = parseOCRText(text);
+
+    statusBox.style.background = '#e8f6ef';
+    statusBox.style.color = '#1a7a47';
+    statusText.textContent = filled.length
+      ? '✓ Erkannt: ' + filled.join(', ') + ' – bitte prüfen und bei Bedarf korrigieren.'
+      : '⚠️ Text erkannt, aber keine eindeutigen Felder gefunden – bitte manuell ausfüllen.';
+
+  } catch (err) {
+    statusBox.style.background = '#fdf3f2';
+    statusBox.style.color = '#c0392b';
+    statusText.textContent = '⚠️ OCR-Fehler: ' + err.message;
+  }
+}
+
+function parseOCRText(text) {
+  const filled = [];
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+  // --- Datum ---
+  // Formate: DD.MM.YYYY, DD/MM/YYYY, YYYY-MM-DD, "15. März 2026"
+  const monatDE = { januar:1,februar:2,märz:3,maerz:3,april:4,mai:5,juni:6,juli:7,august:8,september:9,oktober:10,november:11,dezember:12 };
+  let datum = null;
+
+  const datumPatterns = [
+    /\b(\d{1,2})[.\-\/](\d{1,2})[.\-\/](20\d{2})\b/,
+    /\b(20\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})\b/,
+    /\b(\d{1,2})\.\s*(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s*(20\d{2})\b/i
+  ];
+
+  for (const line of lines) {
+    if (datum) break;
+    for (let pi = 0; pi < datumPatterns.length; pi++) {
+      const m = line.match(datumPatterns[pi]);
+      if (m) {
+        if (pi === 0) datum = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+        else if (pi === 1) datum = `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+        else if (pi === 2) { const mo = monatDE[m[2].toLowerCase()]; if (mo) datum = `${m[3]}-${String(mo).padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+        if (datum) break;
+      }
+    }
+  }
+  if (datum) { document.getElementById('f-datum').value = datum; filled.push('Datum'); }
+
+  // --- Betrag ---
+  // Suche nach Gesamt/Total/Summe/Brutto oder größtem EUR-Betrag
+  let betrag = null;
+  const betragsKeywords = /gesamt|total|summe|brutto|rechnungsbetrag|zu zahlen|endbetrag|betrag/i;
+  const betragsPattern = /(\d{1,6}[.,]\d{2})/g;
+
+  // Erst in Zeilen mit Keywords suchen
+  for (const line of lines) {
+    if (betragsKeywords.test(line)) {
+      const matches = [...line.matchAll(betragsPattern)];
+      if (matches.length) {
+        const val = parseFloat(matches[matches.length-1][1].replace(',','.'));
+        if (!isNaN(val) && val > 0) { betrag = val; break; }
+      }
+    }
+  }
+  // Fallback: größter Betrag im gesamten Text
+  if (!betrag) {
+    const allBetraege = [...text.matchAll(betragsPattern)]
+      .map(m => parseFloat(m[1].replace(',','.')))
+      .filter(v => !isNaN(v) && v > 0 && v < 100000);
+    if (allBetraege.length) betrag = Math.max(...allBetraege);
+  }
+  if (betrag) { document.getElementById('f-betrag').value = betrag.toFixed(2); filled.push('Betrag'); }
+
+  // --- Beschreibung: erste sinnvolle Zeile (mind. 4 Zeichen, keine reine Zahl) ---
+  const skipWords = /^(rechnung|invoice|datum|date|mwst|ust|nr\.|tel|fax|iban|bic|www|http|steuer|kunden)/i;
+  for (const line of lines) {
+    if (line.length >= 5 && !/^\d+([.,]\d+)?$/.test(line) && !skipWords.test(line)) {
+      document.getElementById('f-beschreibung').value = line.substring(0, 60);
+      filled.push('Beschreibung');
+      break;
+    }
+  }
+
+  // --- Kategorie: Schlüsselwörter im OCR-Text erkennen ---
+  const katKeywords = [
+    { kat: 'Messen', words: ['messe','exhibition','stand','ausstell'] },
+    { kat: 'Online', words: ['online','digital','web','social media','seo','google','facebook','instagram'] },
+    { kat: 'Fotografie + Film', words: ['foto','photo','film','video','kamera','shooting'] },
+    { kat: 'Werbemittel', words: ['werbemittel','druck','flyer','broschüre','plakat','banner','roll-up','rollup'] },
+    { kat: 'Medienwerbung PR / Print / Funk / TV', words: ['anzeige','inserat','radio','tv','print','zeitung','magazin','zeitschrift','funk'] },
+    { kat: 'Agenturkosten / Markenkonzept', words: ['agentur','design','grafik','konzept','beratung','marke','brand'] },
+    { kat: 'Sponsoring Sportler / Teams / Meinungsbildner', words: ['sponsor','sportler','athlet','team'] },
+    { kat: 'Sponsoring Veranstaltungen / Promotion', words: ['veranstaltung','event','promotion','promo'] },
+    { kat: 'Allgemeines', words: ['porto','versand','büro','verwaltung','telefon','internet'] },
+    { kat: 'Verkaufsförderung', words: ['verkaufsförderung','verkauf','promotion','pos','point of sale'] },
+  ];
+  const textLower = text.toLowerCase();
+  for (const { kat, words } of katKeywords) {
+    if (words.some(w => textLower.includes(w))) {
+      document.getElementById('f-kategorie').value = kat;
+      filterWB();
+      filled.push('Kategorie');
+      break;
+    }
+  }
+
+  return filled;
+}
+
+function saveEntry() {
+  const datum = document.getElementById('f-datum').value;
+  const betrag = parseFloat(document.getElementById('f-betrag').value);
+  const kat = document.getElementById('f-kategorie').value;
+  const wb = document.getElementById('f-wb').value;
+  if (!datum || isNaN(betrag) || betrag <= 0 || !kat || !wb) {
+    alert('Bitte Datum, Betrag, Kategorie und WB Nr. ausfüllen.');
+    return;
+  }
+  const entry = {
+    datum, kategorie: kat, wb: parseInt(wb),
+    beschreibung: document.getElementById('f-beschreibung').value.trim(),
+    zahlung: document.getElementById('f-zahlung').value,
+    notiz: document.getElementById('f-notiz').value.trim(),
+    betrag, kostenstelle: '8730 – Marketing', status: 'Erfasst',
+    bild: currentImageDataUrl || null
+  };
+  if (editingIndex >= 0) {
+    entries[editingIndex] = entry;
+    toast('Beleg aktualisiert ✓');
+  } else {
+    entries.push(entry);
+    toast('Beleg gespeichert ✓');
+  }
+  document.getElementById('tab-count').textContent = entries.length;
+  cancelEdit();
+  showView('liste');
+}
+
+function editEntry(i) {
+  const e = entries[i];
+  editingIndex = i;
+  document.getElementById('f-datum').value = e.datum;
+  document.getElementById('f-betrag').value = e.betrag;
+  document.getElementById('f-beschreibung').value = e.beschreibung;
+  document.getElementById('f-notiz').value = e.notiz;
+  document.getElementById('f-zahlung').value = e.zahlung;
+  const katSel = document.getElementById('f-kategorie');
+  katSel.value = e.kategorie;
+  filterWB(e.wb);
+  if (e.bild) {
+    currentImageDataUrl = e.bild;
+    const img = document.getElementById('previewImg');
+    img.src = e.bild;
+    img.style.display = 'block';
+  }
+  document.getElementById('editBanner').classList.add('visible');
+  document.getElementById('editIndex').textContent = '#' + (i + 1);
+  document.getElementById('formTitle').textContent = 'Beleg bearbeiten';
+  document.getElementById('saveBtn').textContent = 'Änderungen speichern';
+  showView('eingabe');
+}
+
+function cancelEdit() {
+  editingIndex = -1;
+  document.getElementById('editBanner').classList.remove('visible');
+  document.getElementById('formTitle').textContent = 'Belegdaten';
+  document.getElementById('saveBtn').textContent = 'Beleg speichern';
+  clearForm();
+}
+
+function clearForm() {
+  ['f-datum','f-betrag','f-beschreibung','f-notiz'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-kategorie').selectedIndex = 0;
+  document.getElementById('f-wb').innerHTML = '<option value="">Erst Kategorie wählen ...</option>';
+  document.getElementById('f-zahlung').selectedIndex = 0;
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+}
+
+function renderTable() {
+  const tbody = document.getElementById('entryBody');
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Noch keine Belege erfasst</td></tr>';
+    document.getElementById('totalVal').textContent = '€ 0,00';
+    document.getElementById('meta-grid').style.display = 'none';
+    return;
+  }
+  tbody.innerHTML = entries.map((e, i) => `
+    <tr>
+      <td>${e.datum}</td>
+      <td style="font-size:12px">${e.kategorie}</td>
+      <td style="font-weight:600">${e.wb}</td>
+      <td style="font-size:12px;color:#555">${e.beschreibung || '–'}</td>
+      <td style="font-weight:600">€ ${e.betrag.toFixed(2)}</td>
+      <td style="text-align:center">${e.bild ? `<img src="${e.bild}" style="height:36px;width:50px;object-fit:cover;border-radius:4px;border:0.5px solid #ddd;cursor:pointer" onclick="showBelegImg(${i})" title="Beleg ansehen">` : '<span style="font-size:11px;color:#bbb">–</span>'}</td>
+      <td><button class="btn-edit" onclick="editEntry(${i})">✏️</button><button class="btn-danger" onclick="deleteEntry(${i})">× Löschen</button></td>
+    </tr>`).join('');
+  const total = entries.reduce((s, e) => s + e.betrag, 0);
+  document.getElementById('totalVal').textContent = '€ ' + total.toFixed(2);
+  document.getElementById('meta-grid').style.display = 'grid';
+  document.getElementById('mc-count').textContent = entries.length;
+  document.getElementById('mc-total').textContent = '€ ' + total.toFixed(2);
+  const kats = [...new Set(entries.map(e => e.kategorie))];
+  document.getElementById('mc-kat').textContent = kats.length;
+  const dates = entries.map(e => e.datum).sort();
+  document.getElementById('mc-period').textContent = dates.length > 1 ? dates[0] + ' – ' + dates[dates.length-1] : dates[0];
+}
+
+function deleteEntry(i) {
+  if (!confirm('Diesen Beleg wirklich löschen?')) return;
+  entries.splice(i, 1);
+  document.getElementById('tab-count').textContent = entries.length;
+  renderTable();
+}
+
+function showBelegImg(i) {
+  const e = entries[i];
+  if (!e.bild) return;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh">
+    <img src="${e.bild}" style="max-width:100%;max-height:100vh;object-fit:contain">
+    </body></html>`);
+}
+
+function buildCSV(name, period, approver) {
+  const total = entries.reduce((s, e) => s + e.betrag, 0);
+  const lines = [];
+  lines.push('"SPESENABRECHNUNG – MARKETING"');
+  lines.push(`"Mitarbeiter/in:";"${name}"`);
+  lines.push('"Kostenstelle:";"8730 – Marketing"');
+  lines.push(`"Zeitraum:";"${period}"`);
+  lines.push(`"Genehmiger/in:";"${approver}"`);
+  lines.push(`"Exportiert am:";"${new Date().toLocaleDateString('de-AT')}"`);
+  lines.push('');
+  lines.push('"Datum";"Kategorie";"WB Nr.";"Beschreibung";"Betrag (EUR)";"Zahlungsart";"Kostenstelle";"Notiz";"Beleg-Datei"');
+  entries.forEach((e, i) => {
+    const bildname = e.bild ? `Beleg_${String(i+1).padStart(2,'0')}_${e.datum}.jpg` : '';
+    const row = [e.datum, e.kategorie, e.wb, e.beschreibung, e.betrag.toFixed(2).replace('.',','), e.zahlung, e.kostenstelle, e.notiz, bildname];
+    lines.push(row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';'));
+  });
+  lines.push('');
+  lines.push(`"Gesamtbetrag:";"";"";"";"${total.toFixed(2).replace('.',',')}"`);
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+async function exportZIP() {
+  if (!entries.length) { alert('Keine Belege vorhanden.'); return; }
+  const name = document.getElementById('ex-name').value || '';
+  const period = document.getElementById('ex-period').value || '';
+  const approver = document.getElementById('ex-approver').value || '';
+  toast('ZIP wird erstellt ...');
+
+  const zip = new JSZip();
+  const folder = zip.folder('Belege');
+  zip.file('Spesenabrechnung.csv', buildCSV(name, period, approver));
+
+  entries.forEach((e, i) => {
+    if (e.bild) {
+      const base64 = e.bild.split(',')[1];
+      const ext = e.bild.startsWith('data:image/png') ? 'png' : 'jpg';
+      folder.file(`Beleg_${String(i+1).padStart(2,'0')}_${e.datum}.${ext}`, base64, { base64: true });
+    }
+  });
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Spesenabrechnung_' + (period || 'Export').replace(/\s/g,'_') + '.zip';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('ZIP exportiert ✓');
+}
+
+function exportHTMLReport() {
+  if (!entries.length) { alert('Keine Belege vorhanden.'); return; }
+  const name = document.getElementById('ex-name').value || '–';
+  const period = document.getElementById('ex-period').value || '–';
+  const approver = document.getElementById('ex-approver').value || '–';
+  const total = entries.reduce((s, e) => s + e.betrag, 0);
+
+  const rows = entries.map((e, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${e.datum}</td>
+      <td>${e.kategorie}</td>
+      <td>${e.wb}</td>
+      <td>${e.beschreibung || '–'}</td>
+      <td style="text-align:right;font-weight:600">€ ${e.betrag.toFixed(2)}</td>
+      <td>${e.zahlung}</td>
+      <td>${e.notiz || '–'}</td>
+    </tr>
+    ${e.bild ? `<tr class="img-row"><td colspan="8" style="padding:8px 12px;background:#fafafa;border-bottom:1px solid #e0e0d8">
+      <img src="${e.bild}" style="max-height:220px;max-width:100%;object-fit:contain;border-radius:6px;border:0.5px solid #ddd">
+    </td></tr>` : ''}`).join('');
+
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">
+  <title>Spesenabrechnung ${period}</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 13px; color: #1a1a1a; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 20px; margin-bottom: 0.25rem; }
+    .meta { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin: 1.5rem 0; }
+    .meta-item { background: #f4f4f0; border-radius: 6px; padding: 0.6rem 0.8rem; }
+    .meta-item .l { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    .meta-item .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th { background: #1a1a1a; color: #fff; text-align: left; padding: 7px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { padding: 8px 10px; border-bottom: 0.5px solid #e0e0d8; vertical-align: top; }
+    tr.img-row td { padding: 4px 12px 12px; }
+    .total { text-align: right; font-size: 16px; font-weight: 700; margin-top: 1rem; padding-top: 0.75rem; border-top: 2px solid #1a1a1a; }
+    .footer { margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .sig { border-top: 1px solid #999; padding-top: 4px; font-size: 11px; color: #666; margin-top: 2rem; }
+    @media print { body { margin: 1rem; } }
+  </style></head><body>
+  <h1>Spesenabrechnung – Kostenstelle 8730 Marketing</h1>
+  <div style="color:#666;font-size:12px">Erstellt am ${new Date().toLocaleDateString('de-AT')}</div>
+  <div class="meta">
+    <div class="meta-item"><div class="l">Mitarbeiter/in</div><div class="v">${name}</div></div>
+    <div class="meta-item"><div class="l">Zeitraum</div><div class="v">${period}</div></div>
+    <div class="meta-item"><div class="l">Kostenstelle</div><div class="v">8730 Marketing</div></div>
+    <div class="meta-item"><div class="l">Genehmiger/in</div><div class="v">${approver}</div></div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Datum</th><th>Kategorie</th><th>WB Nr.</th><th>Beschreibung</th><th>Betrag</th><th>Zahlung</th><th>Notiz</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="total">Gesamt: € ${total.toFixed(2)}</div>
+  <div class="footer">
+    <div><div class="sig">Datum, Unterschrift Mitarbeiter/in</div></div>
+    <div><div class="sig">Datum, Unterschrift Genehmiger/in</div></div>
+  </div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Spesenabrechnung_Bericht_' + (period || 'Export').replace(/\s/g,'_') + '.html';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('HTML-Bericht exportiert ✓');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
